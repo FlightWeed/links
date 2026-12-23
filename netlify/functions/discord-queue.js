@@ -11,6 +11,8 @@ exports.handler=async event=>{
  try{
   const redis=getRedis();let queue=await redis.get(KEY)||{items:[],currentId:null};
   if(!Array.isArray(queue.items))queue={items:[],currentId:null};
+  let lifetimeCompleted=await redis.get(LIFETIME_KEY);
+  if(lifetimeCompleted===null||lifetimeCompleted===undefined){lifetimeCompleted=queue.items.filter(x=>x.status==="done").length;await redis.set(LIFETIME_KEY,lifetimeCompleted);}
   if(body.action==="list")return json(200,{queue,lifetimeCompleted:Number(await redis.get(LIFETIME_KEY)||0)});
   if(body.action==="add"){
    if(!Array.isArray(body.urls)||!body.urls.length)return json(400,{error:"Add at least one URL."});
