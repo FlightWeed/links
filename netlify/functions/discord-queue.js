@@ -38,8 +38,17 @@ exports.handler=async event=>{
 "",
 "5️⃣ Enjoy 😉"
 ].join("\n");
-   const response=await fetch(webhook,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({content:"**@everyone claim your Læks👇**",embeds:[{description:embedDescription,image:{url:"https://i.imgur.com/DTh3QtA.jpg"}}],allowed_mentions:{parse:["everyone"]}})});
+   const postUrl=new URL(webhook);postUrl.searchParams.set("wait","true");
+   const response=await fetch(postUrl.toString(),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({content:"**@everyone claim your Læks👇**",embeds:[{description:embedDescription,image:{url:"https://i.imgur.com/DTh3QtA.jpg"}}],allowed_mentions:{parse:["everyone"]}})});
    if(!response.ok)return json(502,{error:"Discord did not accept the message. The queue was not advanced."});
+   let sentMessage;try{sentMessage=await response.json()}catch{return json(502,{error:"Discord sent the message but did not return its message ID. The previous message was left untouched."})}
+   const previousMessageId=queue.lastDiscordMessageId;
+   queue.lastDiscordMessageId=sentMessage.id||null;
+   if(previousMessageId&&sentMessage.id){
+    const deleteUrl=new URL(webhook);deleteUrl.pathname=deleteUrl.pathname.replace(/\\/$/,"")+"/messages/"+encodeURIComponent(previousMessageId);deleteUrl.search="";
+    const deletion=await fetch(deleteUrl.toString(),{method:"DELETE"});
+    if(!deletion.ok)console.warn("Could not delete previous Discord queue message:",deletion.status);
+   }
    target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
   }else if(body.action==="done"){
    const target=queue.items.find(x=>x.id===queue.currentId);
