@@ -35,7 +35,7 @@ exports.handler=async event=>{
 "4️⃣ You will be automatically redirected back to the discord and granted FULL ACCESS ‼️",
 "",
 "5️⃣ Enjoy 😉"
-].join("\\n");
+].join("\n");
    const response=await fetch(webhook,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({content:"**@everyone claim your Læks👇**",embeds:[{description:embedDescription,image:{url:"https://i.imgur.com/DTh3QtA.jpg"}}],allowed_mentions:{parse:["everyone"]}})});
    if(!response.ok)return json(502,{error:"Discord did not accept the message. The queue was not advanced."});
    target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
