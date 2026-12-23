@@ -82,6 +82,18 @@ Campaign C | https://pro.tiktok.com/t/... | Group A"></textarea>
         </div>
         <p id="latest-redirect" class="muted latest-redirect">Latest redirect: No redirect recorded yet.</p>
       </section>
+
+      <section class="panel queue-panel">
+        <div class="section-heading"><div><h2>Discord Queue</h2><p class="muted">A separate queue for manually managing and posting authorized invite links.</p></div></div>
+        <div class="queue-stats"><div><strong id="queue-remaining">0</strong><span>Remaining</span></div><div><strong id="queue-done">0</strong><span>Completed</span></div><div><strong id="queue-total">0</strong><span>Total links</span></div></div>
+        <label for="queue-input">Add invite links (one HTTPS URL per line)</label>
+        <textarea id="queue-input" rows="5" placeholder="https://…"></textarea>
+        <div class="link-actions"><button id="queue-add" type="button">Add to queue</button><button id="queue-send" type="button">Send next to Discord</button><button id="queue-done-btn" type="button" class="secondary">Mark current as done</button><button id="queue-refresh" type="button" class="secondary">Refresh queue</button></div>
+        <p id="queue-status" class="notice" role="status"></p>
+        <div id="queue-current" class="queue-current">No current invite selected.</div>
+        <div id="queue-list" class="queue-list"></div>
+      </section>
+
       <p class="footer muted">Counts reflect requests that reached this redirect service, not unique visitors or confirmed TikTok conversions.</p>
     </section>
   </main>
