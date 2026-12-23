@@ -1,0 +1,36 @@
+const crypto = require("node:crypto");
+const { getRedis, json, hasSession, requireSameOrigin, validHttpsUrl } = require("./_shared");
+const KEY = "discord:invite_queue";
+function id(){return crypto.randomBytes(9).toString("hex");}
+exports.handler=async event=>{
+ if(!hasSession(event))return json(401,{error:"Please sign in again."});
+ if(event.httpMethod!=="POST")return json(405,{error:"Method not allowed"},{allow:"POST"});
+ if(!requireSameOrigin(event))return json(403,{error:"Origin rejected"});
+ let body;try{body=JSON.parse(event.body||"{}")}catch{return json(400,{error:"Invalid JSON."})}
+ try{
+  const redis=getRedis();let queue=await redis.get(KEY)||{items:[],currentId:null};
+  if(!Array.isArray(queue.items))queue={items:[],currentId:null};
+  if(body.action==="list")return json(200,{queue});
+  if(body.action==="add"){
+   if(!Array.isArray(body.urls)||!body.urls.length)return json(400,{error:"Add at least one URL."});
+   const urls=body.urls.map(x=>String(x).trim());
+   if(urls.some(x=>!validHttpsUrl(x)))return json(400,{error:"Only valid HTTPS URLs can be queued."});
+   for(const url of urls)queue.items.push({id:id(),url,status:"pending",createdAt:Date.now()});
+  }else if(body.action==="send-next"){
+   const webhook=process.env.DISCORD_QUEUE_WEBHOOK_URL;
+   if(!webhook)return json(503,{error:"Discord webhook is not configured in Netlify environment variables."});
+   let target=queue.items.find(x=>x.status==="pending");
+   if(!target)return json(200,{queue,sent:false,message:"No links are waiting."});
+   let parsed;try{parsed=new URL(webhook)}catch{return json(503,{error:"Discord webhook configuration is invalid."})}
+   if(parsed.hostname!=="discord.com"&&parsed.hostname!=="discordapp.com")return json(503,{error:"Webhook must be a Discord webhook URL."});
+   const response=await fetch(webhook,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({content:target.url,allowed_mentions:{parse:[]}})});
+   if(!response.ok)return json(502,{error:"Discord did not accept the message. The queue was not advanced."});
+   target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
+  }else if(body.action==="done"){
+   const target=queue.items.find(x=>x.id===queue.currentId);
+   if(!target)return json(200,{queue,updated:false});
+   target.status="done";target.doneAt=Date.now();queue.currentId=null;
+  }else return json(400,{error:"Unknown queue action."});
+  await redis.set(KEY,queue);return json(200,{queue,sent:body.action==="send-next",updated:body.action==="done"});
+ }catch(e){console.error("Discord queue error:",e.message);return json(503,{error:"Queue storage or Discord service unavailable."})}
+};
