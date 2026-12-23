@@ -24,8 +24,9 @@ exports.handler=async event=>{
   }else if(body.action==="send-next"){
    const webhook=process.env.DISCORD_QUEUE_WEBHOOK_URL;
    if(!webhook)return json(503,{error:"Discord webhook is not configured in Netlify environment variables."});
-   let target=queue.items.find(x=>x.status==="pending");
+   let target=queue.items.find(x=>x.id===body.id)||queue.items.find(x=>x.status==="pending");
    if(!target)return json(200,{queue,sent:false,message:"No links are waiting."});
+   if(target.status==="done")return json(400,{error:"That invite is already completed. Select a waiting invite."});
    let parsed;try{parsed=new URL(webhook)}catch{return json(503,{error:"Discord webhook configuration is invalid."})}
    if(parsed.hostname!=="discord.com"&&parsed.hostname!=="discordapp.com")return json(503,{error:"Webhook must be a Discord webhook URL."});
    const embedDescription = [
@@ -58,10 +59,6 @@ exports.handler=async event=>{
     await redis.set(LIFETIME_KEY,Number(await redis.get(LIFETIME_KEY)||0)+1);
    }
    target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
-  }else if(body.action==="previous"){
-   const previous=queue.items.filter(x=>x.status==="done").sort((a,b)=>(b.doneAt||b.sentAt||0)-(a.doneAt||a.sentAt||0))[0];
-   if(!previous)return json(200,{queue,lifetimeCompleted:Number(await redis.get(LIFETIME_KEY)||0),found:false});
-   queue.currentId=previous.id;
   }else if(body.action==="done"){
    const target=queue.items.find(x=>x.id===queue.currentId);
    if(!target)return json(200,{queue,updated:false});
