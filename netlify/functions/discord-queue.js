@@ -19,6 +19,10 @@ exports.handler=async event=>{
    const urls=body.urls.map(x=>String(x).trim());
    if(urls.some(x=>!validHttpsUrl(x)))return json(400,{error:"Only valid HTTPS URLs can be queued."});
    for(const url of urls)queue.items.push({id:id(),url,status:"pending",createdAt:Date.now()});
+  }else if(body.action==="select"){
+   const target=queue.items.find(x=>x.id===body.id);if(!target)return json(404,{error:"Queue item not found."});
+   if(target.status==="done")return json(400,{error:"Completed invites cannot be selected."});
+   queue.selectedId=target.id;
   }else if(body.action==="delete"){
    const index=queue.items.findIndex(x=>x.id===body.id);if(index<0)return json(404,{error:"Queue item not found."});queue.items.splice(index,1);if(queue.currentId===body.id)queue.currentId=null;
   }else if(body.action==="send-next"){
