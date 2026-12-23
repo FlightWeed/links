@@ -28,7 +28,7 @@ exports.handler=async event=>{
   }else if(body.action==="send-next"){
    const webhook=process.env.DISCORD_QUEUE_WEBHOOK_URL;
    if(!webhook)return json(503,{error:"Discord webhook is not configured in Netlify environment variables."});
-   let target=queue.items.find(x=>x.id===body.id)||queue.items.find(x=>x.status==="pending");
+   let target=queue.items.find(x=>x.id===body.id)||queue.items.find(x=>x.id===queue.selectedId)||queue.items.find(x=>x.status==="pending");
    if(!target)return json(200,{queue,sent:false,message:"No links are waiting."});
    if(target.status==="done")return json(400,{error:"That invite is already completed. Select a waiting invite."});
    let parsed;try{parsed=new URL(webhook)}catch{return json(503,{error:"Discord webhook configuration is invalid."})}
@@ -62,12 +62,12 @@ exports.handler=async event=>{
     previousCurrent.status="done";previousCurrent.doneAt=Date.now();
     await redis.set(LIFETIME_KEY,Number(await redis.get(LIFETIME_KEY)||0)+1);
    }
-   target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
+   target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;queue.selectedId=target.id;
   }else if(body.action==="done"){
    const target=queue.items.find(x=>x.id===queue.currentId);
    if(!target)return json(200,{queue,updated:false});
    if(target.status!=="done")await redis.set(LIFETIME_KEY,Number(await redis.get(LIFETIME_KEY)||0)+1);
-   target.status="done";target.doneAt=Date.now();queue.currentId=null;
+   target.status="done";target.doneAt=Date.now();queue.currentId=null;if(queue.selectedId===target.id)queue.selectedId=null;
   }else return json(400,{error:"Unknown queue action."});
   await redis.set(KEY,queue);return json(200,{queue,lifetimeCompleted:Number(await redis.get(LIFETIME_KEY)||0),sent:body.action==="send-next",updated:body.action==="done"});
  }catch(e){console.error("Discord queue error:",e.message);return json(503,{error:"Queue storage or Discord service unavailable."})}
