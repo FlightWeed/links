@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const { getRedis, json, hasSession, requireSameOrigin, validHttpsUrl } = require("./_shared");
 const KEY = "discord:invite_queue";
+const LIFETIME_KEY = "discord:invite_queue:lifetime_completed";
 function id(){return crypto.randomBytes(9).toString("hex");}
 exports.handler=async event=>{
  if(!hasSession(event))return json(401,{error:"Please sign in again."});
@@ -10,7 +11,7 @@ exports.handler=async event=>{
  try{
   const redis=getRedis();let queue=await redis.get(KEY)||{items:[],currentId:null};
   if(!Array.isArray(queue.items))queue={items:[],currentId:null};
-  if(body.action==="list")return json(200,{queue});
+  if(body.action==="list")return json(200,{queue,lifetimeCompleted:Number(await redis.get(LIFETIME_KEY)||0)});
   if(body.action==="add"){
    if(!Array.isArray(body.urls)||!body.urls.length)return json(400,{error:"Add at least one URL."});
    const urls=body.urls.map(x=>String(x).trim());
@@ -49,12 +50,18 @@ exports.handler=async event=>{
     const deletion=await fetch(deleteUrl.toString(),{method:"DELETE"});
     if(!deletion.ok)console.warn("Could not delete previous Discord queue message:",deletion.status);
    }
+   const previousCurrent=queue.items.find(x=>x.id===queue.currentId);
+   if(previousCurrent&&previousCurrent.status!=="done"){
+    previousCurrent.status="done";previousCurrent.doneAt=Date.now();
+    await redis.set(LIFETIME_KEY,Number(await redis.get(LIFETIME_KEY)||0)+1);
+   }
    target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
   }else if(body.action==="done"){
    const target=queue.items.find(x=>x.id===queue.currentId);
    if(!target)return json(200,{queue,updated:false});
+   if(target.status!=="done")await redis.set(LIFETIME_KEY,Number(await redis.get(LIFETIME_KEY)||0)+1);
    target.status="done";target.doneAt=Date.now();queue.currentId=null;
   }else return json(400,{error:"Unknown queue action."});
-  await redis.set(KEY,queue);return json(200,{queue,sent:body.action==="send-next",updated:body.action==="done"});
+  await redis.set(KEY,queue);return json(200,{queue,lifetimeCompleted:Number(await redis.get(LIFETIME_KEY)||0),sent:body.action==="send-next",updated:body.action==="done"});
  }catch(e){console.error("Discord queue error:",e.message);return json(503,{error:"Queue storage or Discord service unavailable."})}
 };
