@@ -45,7 +45,7 @@ exports.handler=async event=>{
    const previousMessageId=queue.lastDiscordMessageId;
    queue.lastDiscordMessageId=sentMessage.id||null;
    if(previousMessageId&&sentMessage.id){
-    const deleteUrl=new URL(webhook);deleteUrl.pathname=deleteUrl.pathname.replace(/\\/$/,"")+"/messages/"+encodeURIComponent(previousMessageId);deleteUrl.search="";
+    const deleteUrl=new URL(webhook);deleteUrl.pathname=deleteUrl.pathname+"/messages/"+encodeURIComponent(previousMessageId);deleteUrl.search="";
     const deletion=await fetch(deleteUrl.toString(),{method:"DELETE"});
     if(!deletion.ok)console.warn("Could not delete previous Discord queue message:",deletion.status);
    }
