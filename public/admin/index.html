@@ -86,9 +86,10 @@ Campaign C | https://pro.tiktok.com/t/... | Group A"></textarea>
       <section class="panel queue-panel">
         <div class="section-heading"><div><h2>Discord Queue</h2><p class="muted">A separate queue for manually managing and posting authorized invite links.</p></div></div>
         <div class="queue-stats"><div><strong id="queue-remaining">0</strong><span>Remaining</span></div><div><strong id="queue-done">0</strong><span>Completed</span></div><div><strong id="queue-total">0</strong><span>Total links</span></div></div>
-        <label for="queue-input">Add invite links (one HTTPS URL per line)</label>
-        <textarea id="queue-input" rows="5" placeholder="https://…"></textarea>
-        <div class="link-actions"><button id="queue-add" type="button">Add to queue</button><button id="queue-send" type="button">Send next to Discord</button><button id="queue-done-btn" type="button" class="secondary">Mark current as done</button><button id="queue-refresh" type="button" class="secondary">Refresh queue</button></div>
+        <label for="queue-input">Bulk add invite links</label>
+        <p class="muted">Paste as many HTTPS invite URLs as you want—one per line or mixed into copied text. The queue will extract each URL and add it as a separate numbered item.</p>
+        <textarea id="queue-input" rows="7" placeholder="Paste multiple invite links here…"></textarea>
+        <div class="link-actions"><button id="queue-add" type="button">Add all links to queue</button><button id="queue-send" type="button">Send next to Discord</button><button id="queue-done-btn" type="button" class="secondary">Mark current as done</button><button id="queue-refresh" type="button" class="secondary">Refresh queue</button></div>
         <p id="queue-status" class="notice" role="status"></p>
         <div id="queue-current" class="queue-current">No current invite selected.</div>
         <div id="queue-list" class="queue-list"></div>
