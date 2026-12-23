@@ -59,6 +59,9 @@ exports.handler=async event=>{
     await redis.set(LIFETIME_KEY,Number(await redis.get(LIFETIME_KEY)||0)+1);
    }
    target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
+  }else if(body.action==="reset"){
+   queue.items.forEach(item=>{item.status="pending";delete item.sentAt;delete item.doneAt;});
+   queue.currentId=null;
   }else if(body.action==="previous"){
    const previous=queue.items.filter(x=>x.status==="done").sort((a,b)=>(b.doneAt||b.sentAt||0)-(a.doneAt||a.sentAt||0))[0];
    if(!previous)return json(200,{queue,lifetimeCompleted:Number(await redis.get(LIFETIME_KEY)||0),found:false});
