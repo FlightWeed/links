@@ -23,7 +23,20 @@ exports.handler=async event=>{
    if(!target)return json(200,{queue,sent:false,message:"No links are waiting."});
    let parsed;try{parsed=new URL(webhook)}catch{return json(503,{error:"Discord webhook configuration is invalid."})}
    if(parsed.hostname!=="discord.com"&&parsed.hostname!=="discordapp.com")return json(503,{error:"Webhook must be a Discord webhook URL."});
-   const response=await fetch(webhook,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({content:target.url,allowed_mentions:{parse:[]}})});
+   const embedDescription = [
+"1️⃣ Download the app **TikTok Pro** from the App Store",
+"",
+"2️⃣ Create or Login to an account",
+"",
+"3️⃣ Click & Accept this invite to get roles and access to the channels CLICK HERE👇",
+"",
+"**"+target.url+" **",
+"",
+"4️⃣ You will be automatically redirected back to the discord and granted FULL ACCESS ‼️",
+"",
+"5️⃣ Enjoy 😉"
+].join("\\n");
+   const response=await fetch(webhook,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({content:"**@everyone claim your Læks👇**",embeds:[{description:embedDescription,image:{url:"https://i.imgur.com/DTh3QtA.jpg"}}],allowed_mentions:{parse:["everyone"]}})});
    if(!response.ok)return json(502,{error:"Discord did not accept the message. The queue was not advanced."});
    target.status="sent";target.sentAt=Date.now();queue.currentId=target.id;
   }else if(body.action==="done"){
