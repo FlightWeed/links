@@ -1,6 +1,12 @@
 {
-  "updatedAt": "2027-01-02T12:15:40Z",
+  "updatedAt": "2027-01-02T17:15:35Z",
   "items": [
+    {
+      "id": "0MD2V0H1AXD3CLCZJCXDZ6C05R",
+      "url": "https://egift.activationspot.com/egift?eid=0MD2V0H1AXD3CLCZJCXDZ6C05R&tid=9B8NZQXJD7DY9Q1CLAMG2MTF60",
+      "receivedAt": "2027-01-02T16:40:34Z",
+      "sender": "no-reply@shop-us.tiktok.com"
+    },
     {
       "id": "PQB7KJT35JH8X3Y8SA94ZBSFJW",
       "url": "https://egift.activationspot.com/egift?eid=PQB7KJT35JH8X3Y8SA94ZBSFJW&tid=9B8NZQXJD7DY9Q1CLAMG2MTF60",
@@ -549,6 +555,13 @@
     }
   ],
   "cards": [
+    {
+      "id": "0MD2V0H1AXD3CLCZJCXDZ6C05R",
+      "eid": "0MD2V0H1AXD3CLCZJCXDZ6C05R",
+      "url": "https://egift.activationspot.com/egift?eid=0MD2V0H1AXD3CLCZJCXDZ6C05R&tid=9B8NZQXJD7DY9Q1CLAMG2MTF60",
+      "receivedAt": "2027-01-02T16:40:34Z",
+      "sender": "no-reply@shop-us.tiktok.com"
+    },
     {
       "id": "PQB7KJT35JH8X3Y8SA94ZBSFJW",
       "eid": "PQB7KJT35JH8X3Y8SA94ZBSFJW",
